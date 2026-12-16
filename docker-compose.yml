@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: ms-usuarios-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dansu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ms-usuarios_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - ms-usuarios_pgdata:/var/lib/postgresql/data
+  
+  postgres-test:
+    image: postgres:17
+    container_name: ms-usuarios-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: biblioteca_test
+      POSTGRES_PASSWORD: ${DB_TEST_PASSWORD}
+      POSTGRES_DB: biblioteca_test_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - ms-usuarios_test_pgdata:/var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ms-usuarios-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+volumes:
+  ms-usuarios_pgdata:
+  ms-usuarios_test_pgdata:
