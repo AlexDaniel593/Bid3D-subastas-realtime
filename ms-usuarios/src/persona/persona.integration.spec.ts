@@ -51,15 +51,23 @@ describe('PersonaService - Integracion', () => {
     repo = modulo.get<Repository<Persona>>(getRepositoryToken(Persona),);
   }, 30000);
 
-  // Limpiar la tabla antes de cada caso
+  // Limpiar las tablas relacionadas antes de cada caso.
+  // CASCADE elimina tambien las filas de usuario (y usuario_rol) que referencian a persona.
+  const limpiarTablas = () =>
+    repo.manager.query('TRUNCATE TABLE "persona" RESTART IDENTITY CASCADE');
+
   beforeEach(async () => {
-    await repo.createQueryBuilder().delete().execute();
+    await limpiarTablas();
   });
 
-  // Cerrar la conexion
+  // Limpiar y cerrar la conexion
   afterAll(async () => {
     if (modulo) {
-      await modulo.close();
+      try {
+        await limpiarTablas();
+      } finally {
+        await modulo.close();
+      }
     }
   });
 
