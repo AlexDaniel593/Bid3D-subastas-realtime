@@ -1,0 +1,294 @@
+"use client";
+import { usePlatform } from "../hooks/use-platform";
+
+import Access from "../../../features/auth/components/access";
+import Catalog from "../../../features/catalogo/components/catalog";
+import Detail from "../../../features/catalogo/components/detail";
+import Room from "../../../features/subastas/components/room";
+import Balance from "../../../features/saldo/components/balance";
+import Certificates from "../../../features/actas/components/certificates";
+import Notifications from "../../../features/notificaciones/components/notifications";
+import Publications from "../../../features/catalogo/components/publications";
+import Validation from "../../../features/catalogo/components/validation";
+import Audit from "../../../features/auditoria/components/audit";
+import Users from "../../../features/usuarios/components/users";
+
+export default function Platform() {
+  const {
+    view,
+    setView,
+    auth,
+    setAuth,
+    error,
+    setError,
+    notice,
+    setNotice,
+    busy,
+    loading,
+    bienes,
+    auctions,
+    actas,
+    notifications,
+    audit,
+    users,
+    saldo,
+    setSaldo,
+    selected,
+    setSelected,
+    detail,
+    setDetail,
+    offers,
+    search,
+    setSearch,
+    category,
+    setCategory,
+    onlyActive,
+    setOnlyActive,
+    offset,
+    setOffset,
+    connected,
+    socket,
+    pending,
+    token,
+    setToken,
+    profile,
+    setProfile,
+    ready,
+    role,
+    logout,
+    run,
+    load,
+    navigate,
+    enter,
+    transact,
+    download,
+    rows,
+    menu,
+    filtered,
+    remaining,
+    duration,
+  } = usePlatform();
+  if (!ready) return <main className="empty">Cargando tu sesión…</main>;
+  return (
+    <>
+      <header>
+        <button className="brand" onClick={() => navigate("catalogo")}>
+          <span className="brand-icon">◇</span>Bid<span>3D</span>
+        </button>
+        <nav>
+          {menu.map(([id, label]) => (
+            <button
+              key={id}
+              className={view === id ? "current" : ""}
+              onClick={() => navigate(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="account">
+          {profile ? (
+            <>
+              <span>
+                {profile.username}
+                <small>{profile.roles.join(" · ")}</small>
+              </span>
+              <button className="secondary" onClick={logout}>
+                Salir
+              </button>
+            </>
+          ) : (
+            <button onClick={() => navigate("acceso")}>
+              Ingresar <span>↗</span>
+            </button>
+          )}
+        </div>
+      </header>
+      <main>
+        {error && (
+          <div role="alert" className="alert error">
+            {error}
+            <button onClick={() => setError("")} aria-label="Cerrar error">
+              ×
+            </button>
+          </div>
+        )}
+        {notice && (
+          <div role="status" className="alert success">
+            {notice}
+          </div>
+        )}
+        {view === "acceso" ? (
+          <Access
+            auth={auth}
+            setAuth={setAuth}
+            run={run}
+            setToken={setToken}
+            setProfile={setProfile}
+            navigate={navigate}
+            setNotice={setNotice}
+            busy={busy}
+          />
+        ) : (
+          <>
+            <div className="page-heading">
+              <div>
+                <span className="eyebrow">
+                  BID 3D /{" "}
+                  {view === "sala" ? "SUBASTA EN VIVO" : view.toUpperCase()}
+                </span>
+                <h1>
+                  {
+                    {
+                      catalogo: "Encuentra tu próxima pieza.",
+                      saldo: "Tu saldo, siempre a la vista.",
+                      publicar: "Tus bienes. Nuevas oportunidades.",
+                      validaciones: "Revisión de publicaciones.",
+                      actas: "Tus adjudicaciones.",
+                      avisos: "Todo lo que está pasando.",
+                      auditoria: "Historial auditable.",
+                      usuarios: "Participantes y permisos.",
+                      sala: selected?.nombre_articulo,
+                    }[view]
+                  }
+                </h1>
+                <p className="muted">
+                  {view === "catalogo"
+                    ? "Explora el catálogo y conoce cada detalle antes de ofertar."
+                    : "Información conectada a tu plataforma de subastas."}
+                </p>
+              </div>
+              <button
+                className="secondary"
+                onClick={() => void load()}
+                disabled={loading || busy}
+              >
+                ↻ Actualizar
+              </button>
+            </div>
+            {loading && <p role="status">Cargando información…</p>}
+            {view === "catalogo" && (
+              <Catalog
+                search={search}
+                setSearch={setSearch}
+                category={category}
+                setCategory={setCategory}
+                bienes={bienes}
+                onlyActive={onlyActive}
+                setOnlyActive={setOnlyActive}
+                profile={profile}
+                navigate={navigate}
+                role={role}
+                auctions={auctions}
+                filtered={filtered}
+                enter={enter}
+                run={run}
+                setDetail={setDetail}
+                setView={setView}
+                loading={loading}
+              />
+            )}
+            {view === "bien" && detail && (
+              <Detail detail={detail} navigate={navigate} />
+            )}
+            {view === "sala" && selected && (
+              <Room
+                navigate={navigate}
+                detail={detail}
+                selected={selected}
+                duration={duration}
+                remaining={remaining}
+                connected={connected}
+                offers={offers}
+                profile={profile}
+                run={run}
+                pending={pending}
+                socket={socket}
+                setSelected={setSelected}
+                setNotice={setNotice}
+                busy={busy}
+                role={role}
+              />
+            )}
+            {view === "saldo" && (
+              <Balance
+                saldo={saldo}
+                run={run}
+                transact={transact}
+                setSaldo={setSaldo}
+                setNotice={setNotice}
+                busy={busy}
+              />
+            )}
+            {view === "actas" && (
+              <Certificates actas={actas} busy={busy} download={download} />
+            )}
+            {view === "avisos" && (
+              <Notifications notifications={notifications} />
+            )}
+            {view === "publicar" && (
+              <Publications
+                setError={setError}
+                run={run}
+                token={token}
+                load={load}
+                setNotice={setNotice}
+                busy={busy}
+                bienes={bienes}
+              />
+            )}
+            {view === "validaciones" && (
+              <Validation
+                bienes={bienes}
+                run={run}
+                token={token}
+                load={load}
+                setNotice={setNotice}
+                busy={busy}
+              />
+            )}
+            {view === "auditoria" && <Audit audit={audit} />}
+            {view === "usuarios" && (
+              <Users
+                users={users}
+                run={run}
+                token={token}
+                setNotice={setNotice}
+                busy={busy}
+              />
+            )}
+            {profile &&
+              ["catalogo", "actas", "avisos", "auditoria"].includes(view) && (
+                <div className="pagination">
+                  <button
+                    className="secondary"
+                    disabled={offset === 0 || loading}
+                    onClick={() => setOffset(Math.max(0, offset - 100))}
+                  >
+                    ← Anterior
+                  </button>
+                  <span>Página {offset / 100 + 1}</span>
+                  <button
+                    className="secondary"
+                    disabled={
+                      loading ||
+                      (view === "catalogo" ? auctions.length : rows.length) <
+                        100
+                    }
+                    onClick={() => setOffset(offset + 100)}
+                  >
+                    Siguiente →
+                  </button>
+                </div>
+              )}
+          </>
+        )}
+      </main>
+      <footer>
+        <span className="brand">◇ Bid3D</span>
+        <span>Subastas en tiempo real · Catálogo interactivo 3D</span>
+        <span>ESPE · Proyecto académico</span>
+      </footer>
+    </>
+  );
+}
