@@ -13,5 +13,9 @@ CREATE TABLE IF NOT EXISTS verificacion_usuario (
 CREATE INDEX IF NOT EXISTS idx_verificacion_usuario ON verificacion_usuario(id_usuario, fecha_creacion DESC);
 
 INSERT INTO rol(nombre, descripcion, estado)
-VALUES ('LECTOR', 'Acceso de lectura', TRUE), ('ADMINISTRADOR', 'Gestión de usuarios', TRUE)
+VALUES
+  ('LECTOR', 'Acceso de lectura', TRUE),
+  ('ADMINISTRADOR', 'Gestión de usuarios', TRUE),
+  ('PROVEEDOR', 'Publicación de bienes y modelos 3D para subasta', TRUE),
+  ('COMPRADOR', 'Visualización de catálogo y participación en subastas', TRUE)
 ON CONFLICT (nombre) DO NOTHING;
