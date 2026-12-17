@@ -11,7 +11,7 @@ services:
       - "5434:5432"
     volumes:
       - ms-usuarios_pgdata:/var/lib/postgresql/data
-  
+
   postgres-test:
     image: postgres:17
     container_name: ms-usuarios-postgres-test
@@ -25,6 +25,19 @@ services:
     volumes:
       - ms-usuarios_test_pgdata:/var/lib/postgresql/data
 
+  postgres-catalogo:
+    image: postgres:17
+    container_name: ms-catalogo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: catalogo
+      POSTGRES_PASSWORD: ${CATALOGO_DB_PASSWORD}
+      POSTGRES_DB: ms-catalogo_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - ms-catalogo_pgdata:/var/lib/postgresql/data
+
   mailpit:
     image: axllent/mailpit:latest
     container_name: ms-usuarios-mailpit
@@ -33,6 +46,50 @@ services:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
 
+  ms-usuarios:
+    build:
+      context: ./ms-usuarios
+    container_name: ms-usuarios-api
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - mailpit
+    environment:
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: dansu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ms-usuarios_db
+      JWT_SECRET: ${JWT_SECRET}
+      OTP_PEPPER: ${OTP_PEPPER}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - "3000:3000"
+
+  ms-catalogo:
+    build:
+      context: ./ms-catalogo
+    container_name: ms-catalogo-api
+    restart: unless-stopped
+    depends_on:
+      - postgres-catalogo
+      - ms-usuarios
+    environment:
+      PORT: 8000
+      DATABASE_URL: postgresql+asyncpg://catalogo:${CATALOGO_DB_PASSWORD}@postgres-catalogo:5432/ms-catalogo_db
+      JWT_SECRET: ${JWT_SECRET}
+      USUARIOS_SERVICE_URL: http://ms-usuarios:3000
+      UPLOAD_DIR: /app/uploads
+      MAX_3D_SIZE_MB: 15
+    ports:
+      - "8000:8000"
+    volumes:
+      - ms-catalogo_uploads:/app/uploads
+
 volumes:
   ms-usuarios_pgdata:
   ms-usuarios_test_pgdata:
+  ms-catalogo_pgdata:
+  ms-catalogo_uploads:
