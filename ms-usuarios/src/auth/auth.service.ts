@@ -150,7 +150,10 @@ export class AuthService {
   async listarUsuarios(): Promise<UsuarioListado[]> {
     // No devolver nunca password_hash ni códigos de verificación.
     return this.db.query(`SELECT u.id_usuario, u.username, u.correo_verificado,
-      p.nombres, p.apellidos
+      p.nombres, p.apellidos,
+      ARRAY(SELECT r.nombre FROM usuario_rol ur JOIN rol r ON r.id_rol=ur.id_rol
+        WHERE ur.id_usuario=u.id_usuario AND ur.estado=TRUE AND r.estado=TRUE
+        ORDER BY r.nombre) AS roles
       FROM usuario u JOIN persona p ON p.id_persona = u.id_persona
       ORDER BY u.fecha_creacion DESC`);
   }
