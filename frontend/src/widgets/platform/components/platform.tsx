@@ -250,6 +250,7 @@ export default function Platform() {
             {view === "auditoria" && <Audit audit={audit} />}
             {view === "usuarios" && (
               <Users
+                load={load}
                 users={users}
                 run={run}
                 token={token}

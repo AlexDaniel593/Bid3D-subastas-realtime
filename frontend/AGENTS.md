@@ -36,7 +36,7 @@ src/
     actas/                   # Actas y verificación SHA-256
     notificaciones/          # Bandeja de eventos
     auditoria/               # Trazabilidad administrativa
-    usuarios/                # Participantes y asignación de roles
+    usuarios/                # Participantes, CRUD y asignación de roles
       components/            # UI específica del dominio
       hooks/                 # Acciones y efectos de cliente cuando aplican
       services/              # Adaptadores HTTP, sockets o almacenamiento
@@ -48,6 +48,8 @@ src/
 ```
 
 Los dominios sin estado propio ni acciones no necesitan un directorio `hooks/` vacío. Los contratos de respuesta puros viven en `types/index.ts`; los contratos de presentación (Props) pueden usar tipos React, pero no transporte ni implementaciones de otras capas.
+
+El catálogo de roles pertenece a `features/usuarios`: sus servicios tipados implementan POST/PATCH/DELETE; `use-roles` coordina carga, edición y eliminación; los componentes solo presentan formularios y confirmaciones. El selector de asignación usa los roles activos del backend, sin listas fijas. Crear un rol no define permisos nuevos en los microservicios. Las respuestas HTTP vacías se manejan en `lib/http`, sin forzar su conversión a JSON.
 
 ## Reglas estrictas de dependencias
 

@@ -68,6 +68,17 @@ La navegación de la plataforma se realiza dentro de la página raíz con compon
 
 ## Verificación
 
+En **Usuarios y roles**, el administrador puede crear y editar nombre, descripción y estado de los roles, confirmar su eliminación y asignar cualquiera de los roles activos. Los nombres de los roles base determinan permisos en los microservicios: modificarlos puede afectar el acceso. Crear un rol personalizado no añade permisos automáticamente. La base de datos puede impedir borrar roles que todavía tengan asignaciones; la interfaz conserva el diálogo y muestra el error.
+
+Pruebas del CRUD de roles sin alterar las bases de datos (respuestas del gateway simuladas en el navegador):
+
+```powershell
+$env:PLAYWRIGHT_PORT = '3003'
+npm run test:e2e -- tests/roles.spec.ts
+```
+
+El puerto alternativo permite comprobar el código local sin reutilizar un contenedor frontend anterior. No ejecutar dos servidores `next dev` simultáneamente sobre esta misma carpeta.
+
 ```powershell
 npm run typecheck
 npm run test:architecture

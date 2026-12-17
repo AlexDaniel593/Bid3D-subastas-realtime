@@ -4,8 +4,17 @@ export interface Usuario {
   nombres: string;
   apellidos: string;
   correo_verificado: boolean;
+  roles: string[];
 }
 export interface Rol {
   id_rol: string;
   nombre: string;
+  descripcion: string | null;
+  estado: boolean;
+}
+
+export interface RolInput {
+  nombre: string;
+  descripcion: string;
+  estado: boolean;
 }
