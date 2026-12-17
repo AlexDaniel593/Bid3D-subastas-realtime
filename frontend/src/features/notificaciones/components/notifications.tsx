@@ -13,7 +13,15 @@ export default function Notifications(props: NotificationsProps) {
           <div className="acta-row" key={n.id_notificacion}>
             <span className="document-icon">◉</span>
             <div>
-              <h3>{n.tipo.replaceAll(".", " ")}</h3>
+              <h3>
+                {{
+                  "oferta.superada": "Tu oferta fue superada",
+                  "subasta.cerrada": "Subasta finalizada",
+                  "subasta.iniciada": "La subasta ha comenzado",
+                  "oferta.nueva": "Nueva oferta registrada",
+                  "subasta.programada": "Subasta programada",
+                }[n.tipo] || n.tipo.replaceAll(".", " ")}
+              </h3>
               <p>{new Date(n.fecha_creacion).toLocaleString("es-EC")}</p>
               <small>
                 {n.datos?.id_subasta ||
