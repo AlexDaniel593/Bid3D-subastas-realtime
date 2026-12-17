@@ -10,19 +10,30 @@ export default function Access(props: AccessProps) {
   return (
     <div className="auth-grid">
       <section className="auth-intro">
-        <span className="eyebrow">EXPLORA. OFERTA. DESCUBRE.</span>
+        <span className="eyebrow">BID 3D · ACCESO A LA PLATAFORMA</span>
         <h1>
-          Una nueva dimensión
+          Cada detalle cuenta.
           <br />
-          para tus próximas
-          <br />
-          <em>adquisiciones.</em>
+          <em>Cada oferta también.</em>
         </h1>
         <p>
           Examina cada detalle en 3D y participa en subastas en tiempo real,
           desde un mismo lugar.
         </p>
-        <div className="orb">◇</div>
+        <div className="access-details">
+          <div>
+            <b>01</b>
+            <span>Examina el artículo en tres dimensiones.</span>
+          </div>
+          <div>
+            <b>02</b>
+            <span>Participa con saldo respaldado.</span>
+          </div>
+          <div>
+            <b>03</b>
+            <span>Consulta un resultado verificable.</span>
+          </div>
+        </div>
       </section>
       <section className="panel auth-panel">
         <div className="tabs">
