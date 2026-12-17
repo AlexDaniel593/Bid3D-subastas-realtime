@@ -1,0 +1,146 @@
+name: CI - Backend ms-usuarios
+on:
+  push:
+    branches: [desarrollo, pruebas, main]
+  pull_request:
+    branches: [pruebas, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ms-usuarios
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v6
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'ms-usuarios/package-lock.json'
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Analisis estatico con ESLint
+        run: npm run lint
+      - name: Pruebas unitarias y cobertura de PersonaService
+        run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
+      - name: Pruebas unitarias y cobertura de RolService
+        run: npm run test:unit:rol -- --coverage --collectCoverageFrom=src/rol/rol.service.ts
+      - name: Pruebas unitarias y cobertura de UsuarioService
+        run: npm run test:unit:usuario -- --coverage --collectCoverageFrom=src/usuario/usuario.service.ts
+      - name: Pruebas unitarias y cobertura de UsuarioRolService
+        run: npm run test:unit:usuario-rol -- --coverage --collectCoverageFrom=src/usuario-rol/usuario-rol.service.ts
+      - name: Compilar backend NestJS
+        run: npm run build
+      - name: Guardar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-backend
+          path: ms-usuarios/coverage/
+          if-no-files-found: warn
+
+  integracion-postgresql:
+    needs: validar-backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ms-usuarios
+    env:
+      DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca_test
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: biblioteca_test_db
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca_test -d biblioteca_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v6
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: 'ms-usuarios/package-lock.json'
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Ejecutar pruebas de integracion de Persona
+        run: npm run test:integration
+      - name: Ejecutar pruebas de integracion de Usuario
+        run: npm run test:integration:usuario
+      - name: Ejecutar pruebas de integracion de UsuarioRol
+        run: npm run test:integration:usuario-rol
+
+  integrar-auth:
+    needs: integracion-postgresql
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ms-usuarios
+    env:
+      POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5433
+      DB_USER: biblioteca
+      DB_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      DB_NAME: biblioteca_test
+      JWT_SECRET: ci_jwt_exclusivo_para_pruebas_2026
+      OTP_PEPPER: ci_otp_exclusivo_para_pruebas_2026
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: biblioteca_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca -d biblioteca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ms-usuarios/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Preparar base de autenticacion
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+
+          sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/schema.sql
+
+          psql -h 127.0.0.1 -p 5433 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/schema.sql
+
+          psql -h 127.0.0.1 -p 5433 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+      - name: Pruebas unitarias OTP
+        run: npm test -- codigo.service.spec.ts --runInBand
+      - name: Pruebas HTTP de autenticacion y autorizacion
+        run: npm run test:e2e:lab04
