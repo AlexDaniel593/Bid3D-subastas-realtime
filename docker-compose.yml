@@ -38,6 +38,39 @@ services:
     volumes:
       - ms-catalogo_pgdata:/var/lib/postgresql/data
 
+  postgres-subastas:
+    image: postgres:17
+    container_name: ms-subastas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: subastas
+      POSTGRES_PASSWORD: ${SUBASTAS_DB_PASSWORD:?Define SUBASTAS_DB_PASSWORD en el archivo .env}
+      POSTGRES_DB: ms-subastas_db
+    ports:
+      - "127.0.0.1:5437:5432"
+    volumes:
+      - ms-subastas_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U subastas -d ms-subastas_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-subastas:
+    image: redis:7-alpine
+    container_name: ms-subastas-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - ms-subastas_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   mailpit:
     image: axllent/mailpit:latest
     container_name: ms-usuarios-mailpit
@@ -88,8 +121,44 @@ services:
     volumes:
       - ms-catalogo_uploads:/app/uploads
 
+  ms-subastas:
+    build:
+      context: ./ms-subastas
+    container_name: ms-subastas-api
+    restart: unless-stopped
+    depends_on:
+      postgres-subastas:
+        condition: service_healthy
+      redis-subastas:
+        condition: service_healthy
+      ms-usuarios:
+        condition: service_started
+      ms-catalogo:
+        condition: service_started
+    environment:
+      PORT: 3001
+      DATABASE_URL: ${SUBASTAS_DATABASE_URL:?Define SUBASTAS_DATABASE_URL en el archivo .env}
+      REDIS_URL: redis://redis-subastas:6379
+      USUARIOS_SERVICE_URL: http://ms-usuarios:3000
+      CATALOGO_SERVICE_URL: http://ms-catalogo:8000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
 volumes:
   ms-usuarios_pgdata:
   ms-usuarios_test_pgdata:
   ms-catalogo_pgdata:
   ms-catalogo_uploads:
+  ms-subastas_pgdata:
+  ms-subastas_redis:
