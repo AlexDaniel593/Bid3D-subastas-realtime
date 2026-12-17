@@ -75,11 +75,12 @@ export default function Platform() {
         <button className="brand" onClick={() => navigate("catalogo")}>
           <span className="brand-icon">◇</span>Bid<span>3D</span>
         </button>
-        <nav>
+        <nav aria-label="Secciones de la plataforma">
           {menu.map(([id, label]) => (
             <button
               key={id}
               className={view === id ? "current" : ""}
+              aria-current={view === id ? "page" : undefined}
               onClick={() => navigate(id)}
             >
               {label}
@@ -140,22 +141,40 @@ export default function Platform() {
                 <h1>
                   {
                     {
-                      catalogo: "Encuentra tu próxima pieza.",
-                      saldo: "Tu saldo, siempre a la vista.",
-                      publicar: "Tus bienes. Nuevas oportunidades.",
-                      validaciones: "Revisión de publicaciones.",
-                      actas: "Tus adjudicaciones.",
-                      avisos: "Todo lo que está pasando.",
-                      auditoria: "Historial auditable.",
-                      usuarios: "Participantes y permisos.",
+                      catalogo: "Catálogo de subastas",
+                      saldo: "Mi saldo",
+                      publicar: "Mis publicaciones",
+                      validaciones: "Validación de bienes",
+                      actas: "Actas de adjudicación",
+                      avisos: "Notificaciones",
+                      auditoria: "Auditoría de operaciones",
+                      usuarios: "Usuarios y roles",
                       sala: selected?.nombre_articulo,
                     }[view]
                   }
                 </h1>
                 <p className="muted">
-                  {view === "catalogo"
-                    ? "Explora el catálogo y conoce cada detalle antes de ofertar."
-                    : "Información conectada a tu plataforma de subastas."}
+                  {
+                    {
+                      catalogo:
+                        "Consulta los bienes, revisa sus modelos 3D y participa en las subastas disponibles.",
+                      saldo:
+                        "Consulta tu disponibilidad y administra tus recargas simuladas.",
+                      publicar:
+                        "Gestiona tus artículos y prepara su próxima subasta.",
+                      validaciones:
+                        "Revisa el modelo y las condiciones del artículo antes de aprobarlo.",
+                      actas:
+                        "Consulta los resultados y descarga los documentos de tus subastas.",
+                      avisos:
+                        "Ofertas superadas, adjudicaciones y novedades de tus eventos.",
+                      auditoria:
+                        "Movimientos de saldo y registro cronológico de las operaciones.",
+                      usuarios:
+                        "Consulta los roles de cada participante y administra sus permisos.",
+                      sala: "Revisa el artículo y sigue las ofertas mientras la subasta está activa.",
+                    }[view]
+                  }
                 </p>
               </div>
               <button
@@ -250,6 +269,7 @@ export default function Platform() {
             {view === "auditoria" && <Audit audit={audit} />}
             {view === "usuarios" && (
               <Users
+                load={load}
                 users={users}
                 run={run}
                 token={token}

@@ -1,10 +1,15 @@
+import type { ReactNode } from "react";
 import { Empty } from "./empty";
 export function Table<T extends object>({
   rows,
   columns,
+  labels,
+  renderCell,
 }: {
   rows: T[];
   columns: Array<keyof T>;
+  labels?: Partial<Record<keyof T, string>>;
+  renderCell?: (row: T, column: keyof T) => ReactNode;
 }) {
   return rows.length ? (
     <div className="table-scroll">
@@ -12,7 +17,9 @@ export function Table<T extends object>({
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={String(c)}>{String(c).replaceAll("_", " ")}</th>
+              <th key={String(c)}>
+                {labels?.[c] ?? String(c).replaceAll("_", " ")}
+              </th>
             ))}
           </tr>
         </thead>
@@ -21,9 +28,11 @@ export function Table<T extends object>({
             <tr key={i}>
               {columns.map((c) => (
                 <td key={String(c)}>
-                  {typeof row[c] === "object"
-                    ? JSON.stringify(row[c])
-                    : String(row[c] ?? "—")}
+                  {renderCell
+                    ? renderCell(row, c)
+                    : typeof row[c] === "object"
+                      ? JSON.stringify(row[c])
+                      : String(row[c] ?? "—")}
                 </td>
               ))}
             </tr>

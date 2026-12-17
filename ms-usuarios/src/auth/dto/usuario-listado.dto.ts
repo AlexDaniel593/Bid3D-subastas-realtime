@@ -1,7 +1,8 @@
 export interface UsuarioListado {
-  id_usuario: number;
+  id_usuario: string;
   username: string;
   correo_verificado: boolean;
   nombres: string;
   apellidos: string;
+  roles: string[];
 }

@@ -136,6 +136,7 @@ export default function Catalog(props: CatalogProps) {
                   </span>
                 </div>
                 <button
+                  disabled={loading}
                   onClick={() =>
                     profile
                       ? void enter(a)
