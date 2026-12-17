@@ -87,16 +87,22 @@ describe('UsuarioRolService - Integracion', () => {
     personaRepo = modulo.get<Repository<Persona>>(getRepositoryToken(Persona));
   }, 30000);
 
+  const limpiarTablas = () =>
+    usuarioRolRepo.manager.query(
+      'TRUNCATE TABLE "usuario_rol", "usuario", "rol", "persona" RESTART IDENTITY CASCADE',
+    );
+
   beforeEach(async () => {
-    await usuarioRolRepo.createQueryBuilder().delete().execute();
-    await usuarioRepo.createQueryBuilder().delete().execute();
-    await rolRepo.createQueryBuilder().delete().execute();
-    await personaRepo.createQueryBuilder().delete().execute();
+    await limpiarTablas();
   });
 
   afterAll(async () => {
     if (modulo) {
-      await modulo.close();
+      try {
+        await limpiarTablas();
+      } finally {
+        await modulo.close();
+      }
     }
   });
 

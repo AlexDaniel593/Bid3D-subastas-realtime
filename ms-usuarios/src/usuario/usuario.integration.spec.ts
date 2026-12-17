@@ -62,14 +62,24 @@ describe('UsuarioService - Integracion', () => {
     personaRepo = modulo.get<Repository<Persona>>(getRepositoryToken(Persona));
   }, 30000);
 
+  // Limpiar persona con CASCADE elimina tambien usuario y usuario_rol,
+  // evitando conflictos por claves foraneas entre suites.
+  const limpiarTablas = () =>
+    usuarioRepo.manager.query(
+      'TRUNCATE TABLE "persona" RESTART IDENTITY CASCADE',
+    );
+
   beforeEach(async () => {
-    await usuarioRepo.createQueryBuilder().delete().execute();
-    await personaRepo.createQueryBuilder().delete().execute();
+    await limpiarTablas();
   });
 
   afterAll(async () => {
     if (modulo) {
-      await modulo.close();
+      try {
+        await limpiarTablas();
+      } finally {
+        await modulo.close();
+      }
     }
   });
 
