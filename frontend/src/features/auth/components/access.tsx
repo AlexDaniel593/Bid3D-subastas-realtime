@@ -4,22 +4,36 @@ import { Field } from "../../../components/field";
 
 import type { AccessProps } from "../types/Access";
 import { useAccessActions } from "../hooks/use-access-actions";
+import { Icon } from "../../../components/icon";
 export default function Access(props: AccessProps) {
   const { auth, setAuth, busy } = props;
   const { submitCredentials, resendCode } = useAccessActions(props);
   return (
     <div className="auth-grid">
       <section className="auth-intro">
-        <span className="eyebrow">BID 3D · ACCESO A LA PLATAFORMA</span>
+        <div className="auth-brandmark">
+          <Icon name="box" size={28} />
+          <span>Bid3D</span>
+        </div>
+        <span className="eyebrow">ENCUENTRA. PUJA. HAZLO TUYO.</span>
         <h1>
-          Cada detalle cuenta.
+          Eso que buscas,
           <br />
-          <em>Cada oferta también.</em>
+          <em>puede ser tuyo.</em>
         </h1>
         <p>
-          Examina cada detalle en 3D y participa en subastas en tiempo real,
-          desde un mismo lugar.
+          Explora artículos en 3D, compara sus detalles y vive la emoción de una
+          subasta en tiempo real.
         </p>
+        <div className="auth-art" aria-hidden="true">
+          <span className="auth-art-ring" />
+          <span className="auth-art-cube">
+            <Icon name="box" size={90} />
+          </span>
+          <span className="auth-art-label">
+            <Icon name="shield" size={18} /> Participación verificada
+          </span>
+        </div>
         <div className="access-details">
           <div>
             <b>01</b>
@@ -36,6 +50,14 @@ export default function Access(props: AccessProps) {
         </div>
       </section>
       <section className="panel auth-panel">
+        <span className="auth-form-kicker">
+          <Icon name={auth === "verificar" ? "shield" : "users"} size={18} />
+          {auth === "registro"
+            ? "NUEVO PARTICIPANTE"
+            : auth === "verificar"
+              ? "VERIFICACIÓN DE CUENTA"
+              : "ACCESO A TU CUENTA"}
+        </span>
         <div className="tabs">
           {["login", "registro", "verificar"].map((v) => (
             <button
@@ -53,9 +75,9 @@ export default function Access(props: AccessProps) {
         </div>
         <h2>
           {auth === "login"
-            ? "Bienvenido de nuevo"
+            ? "Tu próxima oportunidad te espera"
             : auth === "registro"
-              ? "Empieza a descubrir"
+              ? "Crea tu espacio en Bid3D"
               : "Confirma tu correo"}
         </h2>
         <p className="muted">

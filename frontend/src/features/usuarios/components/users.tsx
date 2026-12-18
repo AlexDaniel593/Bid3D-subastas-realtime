@@ -5,15 +5,45 @@ import { useUsersActions } from "../hooks/use-users-actions";
 import { useUsersDirectory } from "../hooks/use-users-directory";
 import { useRoles } from "../hooks/use-roles";
 import { Roles } from "./roles";
+import { SectionTabs } from "../../../components/section-tabs";
+import { useUsersWorkspace } from "../hooks/use-users-workspace";
 export default function Users(props: UsersProps) {
   const { users, busy } = props;
   const { assignRole } = useUsersActions(props);
   const { query, setQuery, filtered, verified } = useUsersDirectory(users);
   const manager = useRoles(props);
   const activeRoles = manager.roles.filter((role) => role.estado);
+  const { tab, setTab } = useUsersWorkspace();
   return (
     <div className="users-workspace">
-      <div className="users-layout">
+      <div className="workspace-metrics">
+        <div>
+          <span>Participantes</span>
+          <strong>{users.length}</strong>
+        </div>
+        <div>
+          <span>Correos verificados</span>
+          <strong>{verified}</strong>
+        </div>
+        <div>
+          <span>Roles disponibles</span>
+          <strong>{manager.loading ? "…" : activeRoles.length}</strong>
+        </div>
+      </div>
+      <SectionTabs
+        label="Administración de usuarios"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: "directory", label: "Directorio", count: users.length },
+          {
+            id: "roles",
+            label: "Catálogo de roles",
+            count: manager.loading ? undefined : manager.roles.length,
+          },
+        ]}
+      />
+      <div className="users-layout" hidden={tab !== "directory"}>
         <section className="panel directory">
           <div className="section-row directory-heading">
             <div>
@@ -95,6 +125,18 @@ export default function Users(props: UsersProps) {
           )}
         </section>
         <aside className="panel role-editor">
+          {manager.error && (
+            <div className="alert error" role="alert">
+              No se pudieron cargar los roles.{" "}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setTab("roles")}
+              >
+                Ver detalle
+              </button>
+            </div>
+          )}
           <span className="eyebrow">GESTIÓN DE ACCESO</span>
           <h2>Asignar un rol</h2>
           <p className="muted">
@@ -161,7 +203,9 @@ export default function Users(props: UsersProps) {
           </div>
         </aside>
       </div>
-      <Roles manager={manager} busy={busy} />
+      <div hidden={tab !== "roles"}>
+        <Roles manager={manager} busy={busy} />
+      </div>
     </div>
   );
 }
