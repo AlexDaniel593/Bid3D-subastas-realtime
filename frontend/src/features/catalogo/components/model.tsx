@@ -1,6 +1,7 @@
 "use client";
 import { createElement, useEffect, useState } from "react";
 import { gateway } from "../../../lib/config";
+import { Skeleton } from "../../../components/skeleton";
 export default function Model({
   src,
   images = [],
@@ -45,7 +46,10 @@ export default function Model({
           onError: () => setFailed(true),
         })
       ) : (
-        <p>Cargando visor 3D…</p>
+        <div className="model-loading" role="status">
+          <Skeleton className="model-loading-shape" />
+          <span>Cargando visor 3D…</span>
+        </div>
       )}
       <div className="model-tools">
         <span>Arrastra para rotar · Desliza para acercar</span>

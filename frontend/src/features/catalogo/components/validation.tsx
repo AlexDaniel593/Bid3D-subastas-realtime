@@ -10,7 +10,7 @@ export default function Validation(props: ValidationProps) {
   const { bienes, busy } = props;
   const { validateBien } = useValidationActions(props);
   return (
-    <div className="cards">
+    <div className="cards validation-grid">
       {bienes.map((b) => (
         <section className="panel" key={b.id_bien}>
           <h2>{b.nombre_articulo}</h2>

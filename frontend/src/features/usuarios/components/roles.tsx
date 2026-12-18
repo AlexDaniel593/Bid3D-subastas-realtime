@@ -2,6 +2,7 @@
 
 import { ConfirmDialog } from "../../../components/confirm-dialog";
 import { Empty } from "../../../components/empty";
+import { ContentSkeleton } from "../../../components/skeleton";
 import type { useRoles } from "../hooks/use-roles";
 
 export function Roles({
@@ -44,7 +45,7 @@ export function Roles({
         </button>
       </div>
       {loading ? (
-        <p role="status">Cargando roles…</p>
+        <ContentSkeleton variant="cards" />
       ) : error ? (
         <div className="alert error" role="alert">
           {error}{" "}

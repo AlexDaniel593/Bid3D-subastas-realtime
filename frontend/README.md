@@ -68,6 +68,10 @@ La navegación de la plataforma se realiza dentro de la página raíz con compon
 
 ## Verificación
 
+La interfaz usa React Hot Toast para mensajes y progreso, Motion para transiciones y skeletons compartidos para los estados de carga. La distribución sigue el prototipo: catálogo con filtros, sala con visor y ofertas, saldo con resumen y recarga, publicaciones en columnas y actas con lista y detalle. El tema se encuentra en `src/styles/interface.css`; la arquitectura por dominios se conserva. Las animaciones respetan la preferencia de movimiento reducido.
+
+En esta actualización visual se comprueban arquitectura, TypeScript y compilación. La revisión funcional y visual queda a cargo del usuario; no se ejecutan pruebas de navegador ni se generan capturas.
+
 En **Usuarios y roles**, el administrador puede crear y editar nombre, descripción y estado de los roles, confirmar su eliminación y asignar cualquiera de los roles activos. Los nombres de los roles base determinan permisos en los microservicios: modificarlos puede afectar el acceso. Crear un rol personalizado no añade permisos automáticamente. La base de datos puede impedir borrar roles que todavía tengan asignaciones; la interfaz conserva el diálogo y muestra el error.
 
 Pruebas del CRUD de roles sin alterar las bases de datos (respuestas del gateway simuladas en el navegador):

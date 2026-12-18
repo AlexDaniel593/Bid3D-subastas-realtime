@@ -14,9 +14,11 @@
   },
   "dependencies": {
     "@google/model-viewer": "latest",
+    "motion": "^15.0.3",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
+    "react-hot-toast": "^2.6.1",
     "socket.io-client": "^4.8.1"
   },
   "devDependencies": {

@@ -10,9 +10,10 @@ export default function Publications(props: PublicationsProps) {
   const { publishBien, updateBien, scheduleAuction } =
     usePublicationsActions(props);
   return (
-    <div className="two align-start">
+    <div className="two align-start publications-layout">
       <section className="panel">
-        <h2>Publicar un bien</h2>
+        <span className="eyebrow">NUEVA PUBLICACIÓN</span>
+        <h2>Prepara tu siguiente subasta</h2>
         <p className="muted">
           Envía el modelo para revisión técnica. Podrás programarlo una vez
           aprobado.
@@ -56,7 +57,15 @@ export default function Publications(props: PublicationsProps) {
         </form>
       </section>
       <section className="panel">
-        <h2>Mis publicaciones</h2>
+        <div className="section-row">
+          <h2>Mis publicaciones</h2>
+          <span className="count-badge">{bienes.length}</span>
+        </div>
+        <ol className="publication-steps" aria-label="Proceso de publicación">
+          <li>Publicación</li>
+          <li>Validación</li>
+          <li>Programación</li>
+        </ol>
         {bienes.length ? (
           bienes.map((b) => (
             <div className="publication" key={b.id_bien}>

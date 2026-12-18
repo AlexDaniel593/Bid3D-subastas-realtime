@@ -113,6 +113,11 @@ export function usePlatform() {
     setNow,
   });
   const navigate = (next: string) => {
+    if (next === view) {
+      void load();
+      return;
+    }
+    setLoading(true);
     setSelected(null);
     setDetail(null);
     setOffset(0);
