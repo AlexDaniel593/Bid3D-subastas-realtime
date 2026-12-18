@@ -1,10 +1,10 @@
 import { gateway } from "./config";
-export async function api<T>(
+async function request(
   path: string,
   token: string | null = null,
   body?: unknown,
   method = body ? "POST" : "GET",
-): Promise<T> {
+): Promise<Response> {
   const multi = body instanceof FormData;
   const r = await fetch(gateway + path, {
     method,
@@ -28,5 +28,24 @@ export async function api<T>(
           : "Error " + r.status,
     );
   }
-  return r.json() as Promise<T>;
+  return r;
+}
+
+export async function api<T>(
+  path: string,
+  token: string | null = null,
+  body?: unknown,
+  method?: string,
+): Promise<T> {
+  const response = await request(path, token, body, method);
+  return response.json() as Promise<T>;
+}
+
+// Algunas operaciones DELETE de NestJS responden sin un cuerpo JSON.
+export async function apiWithoutResponse(
+  path: string,
+  token: string | null,
+  method: string,
+): Promise<void> {
+  await request(path, token, undefined, method);
 }

@@ -9,6 +9,15 @@ export default function Audit(props: AuditProps) {
   const { audit } = props;
   return (
     <section className="panel">
+      <div className="section-row">
+        <div>
+          <span className="eyebrow">TRAZABILIDAD</span>
+          <h2>Registro de operaciones</h2>
+        </div>
+        <span className="count-badge">
+          {audit.length} registros en esta página
+        </span>
+      </div>
       <Table
         rows={audit}
         labels={{

@@ -36,7 +36,7 @@ src/
     actas/                   # Actas y verificación SHA-256
     notificaciones/          # Bandeja de eventos
     auditoria/               # Trazabilidad administrativa
-    usuarios/                # Participantes y asignación de roles
+    usuarios/                # Participantes, CRUD y asignación de roles
       components/            # UI específica del dominio
       hooks/                 # Acciones y efectos de cliente cuando aplican
       services/              # Adaptadores HTTP, sockets o almacenamiento
@@ -48,6 +48,17 @@ src/
 ```
 
 Los dominios sin estado propio ni acciones no necesitan un directorio `hooks/` vacío. Los contratos de respuesta puros viven en `types/index.ts`; los contratos de presentación (Props) pueden usar tipos React, pero no transporte ni implementaciones de otras capas.
+
+El catálogo de roles pertenece a `features/usuarios`: sus servicios tipados implementan POST/PATCH/DELETE; `use-roles` coordina carga, edición y eliminación; los componentes solo presentan formularios y confirmaciones. El selector de asignación usa los roles activos del backend, sin listas fijas. Crear un rol no define permisos nuevos en los microservicios. Las respuestas HTTP vacías se manejan en `lib/http`, sin forzar su conversión a JSON.
+
+## Presentación y estados de interfaz
+
+- `styles/globals.css` mantiene la base y `styles/interface.css` define la presentación común y las distribuciones adaptables. Ambas se cargan desde el layout; no introducir lógica en `app/`.
+- Mantener texto base de 16 px y textos auxiliares de al menos 14 px, también en móvil. La paleta usa verde profundo, marfil y ámbar; conservar contraste suficiente en etiquetas, tablas, roles y superficies coloreadas.
+- `components/feedback.tsx` presenta errores, confirmaciones y progreso con React Hot Toast. El widget entrega los mensajes y los consume una vez mostrados. Mantener errores locales dentro de los diálogos cuando el usuario deba corregir una operación.
+- Las animaciones usan `motion/react` y respetan `prefers-reduced-motion` mediante `MotionConfig` y `useReducedMotion`. No retrasar llamadas ni acciones para mostrar animaciones.
+- `components/skeleton.tsx` ofrece placeholders genéricos con estado accesible y sin cifras ficticias. No mostrar mensajes de lista vacía ni saldos en cero mientras la información sigue cargando.
+- La selección de actas pertenece al hook de actas y los montos rápidos al hook de saldo. Los componentes globales no conocen esos dominios.
 
 ## Reglas estrictas de dependencias
 

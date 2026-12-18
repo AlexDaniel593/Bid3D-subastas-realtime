@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "../styles/globals.css";
+import "../styles/interface.css";
+import "../styles/catalog.css";
 export const metadata: Metadata = {
   title: "Bid 3D · Subastas en tiempo real",
   description:

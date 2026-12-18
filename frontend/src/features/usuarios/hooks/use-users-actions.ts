@@ -13,7 +13,7 @@ export function useUsersActions({ run, token, setNotice, load }: UsersProps) {
     const d = fields(e);
     void run(async () => {
       const roles = await usuariosService.roles(token);
-      const rol = roles.find((r: Rol) => r.nombre === d.rol);
+      const rol = roles.find((r: Rol) => r.id_rol === d.id_rol && r.estado);
       if (!rol) throw new Error("Rol no disponible");
       await usuariosService.asignar(token, {
         id_usuario: d.id_usuario,
