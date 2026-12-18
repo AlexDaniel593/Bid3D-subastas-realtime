@@ -29,6 +29,7 @@ export function usePlatform() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false);
+  const [loadedView, setLoadedView] = useState("");
   const [bienes, setBienes] = useState<Bien[]>([]),
     [auctions, setAuctions] = useState<Auction[]>([]),
     [actas, setActas] = useState<Acta[]>([]),
@@ -94,6 +95,7 @@ export function usePlatform() {
         e instanceof Error ? e.message : "Error de conexión con la plataforma",
       );
     } finally {
+      setLoadedView(view);
       setLoading(false);
     }
   }, [view, token, offset]);
@@ -198,6 +200,7 @@ export function usePlatform() {
     busy,
     setBusy,
     loading,
+    loadedView,
     setLoading,
     bienes,
     setBienes,

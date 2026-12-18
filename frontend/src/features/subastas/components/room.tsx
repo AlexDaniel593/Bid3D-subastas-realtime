@@ -7,6 +7,7 @@ import { Model } from "../../catalogo";
 import type { RoomProps } from "../types/Room";
 import { useRoomActions } from "../hooks/use-room-actions";
 import { motion } from "motion/react";
+import { Icon } from "../../../components/icon";
 export default function Room(props: RoomProps) {
   const {
     navigate,
@@ -39,49 +40,66 @@ export default function Room(props: RoomProps) {
             {money(selected.incremento_minimo)}
           </p>
         </div>
+        <section className="panel room-history">
+          <div className="section-row">
+            <h2>Ofertas en tiempo real</h2>
+            <span
+              className={`status ${connected ? "green" : ""}`}
+              role="status"
+            >
+              {connected ? "● Conectado" : "Reconectando…"}
+            </span>
+          </div>
+          <div className="offers">
+            {offers.length ? (
+              offers.map((o) => (
+                <motion.div
+                  className="offer"
+                  key={o.id_oferta}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <span>
+                    {o.id_usuario === profile?.id_usuario
+                      ? "Tu oferta"
+                      : `Postor ${o.id_usuario.slice(0, 6)}`}
+                    <small>
+                      {new Date(
+                        Number(o.server_timestamp_ms),
+                      ).toLocaleTimeString("es-EC")}
+                    </small>
+                  </span>
+                  <strong>{money(o.monto_ofrecido)}</strong>
+                  <span className="status">{o.estado_oferta}</span>
+                </motion.div>
+              ))
+            ) : (
+              <p className="muted">Sé la primera persona en ofertar.</p>
+            )}
+          </div>
+        </section>
       </section>
       <section className="panel live-panel">
+        <div className="bid-panel-heading">
+          <Icon name="arrow" size={20} />
+          <h2>Tu próxima oferta</h2>
+          <span className="status">{selected.estado_subasta}</span>
+        </div>
         <div className="live-summary">
           <small>OFERTA LÍDER</small>
-          <strong>{money(selected.monto_lider || selected.precio_base)}</strong>
+          <strong>
+            {money(
+              Number(selected.monto_lider) > 0
+                ? selected.monto_lider
+                : selected.precio_base,
+            )}
+          </strong>
           <div className="timer">
+            <Icon name="clock" size={18} />
             <span>CIERRE EN</span>
             <b>{duration(remaining)}</b>
           </div>
-        </div>
-        <div className="section-row">
-          <h2>Ofertas en tiempo real</h2>
-          <span className={`status ${connected ? "green" : ""}`} role="status">
-            {connected ? "● Conectado" : "Reconectando…"}
-          </span>
-        </div>
-        <div className="offers">
-          {offers.length ? (
-            offers.map((o) => (
-              <motion.div
-                className="offer"
-                key={o.id_oferta}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.2 }}
-              >
-                <span>
-                  {o.id_usuario === profile?.id_usuario
-                    ? "Tu oferta"
-                    : `Postor ${o.id_usuario.slice(0, 6)}`}
-                  <small>
-                    {new Date(Number(o.server_timestamp_ms)).toLocaleTimeString(
-                      "es-EC",
-                    )}
-                  </small>
-                </span>
-                <strong>{money(o.monto_ofrecido)}</strong>
-                <span className="status">{o.estado_oferta}</span>
-              </motion.div>
-            ))
-          ) : (
-            <p className="muted">Sé la primera persona en ofertar.</p>
-          )}
         </div>
         <form onSubmit={placeOffer}>
           <Field
