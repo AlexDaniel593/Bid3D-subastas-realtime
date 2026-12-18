@@ -54,11 +54,14 @@ El catálogo de roles pertenece a `features/usuarios`: sus servicios tipados imp
 ## Presentación y estados de interfaz
 
 - `styles/globals.css` mantiene la base y `styles/interface.css` define la presentación común y las distribuciones adaptables. Ambas se cargan desde el layout; no introducir lógica en `app/`.
-- Mantener texto base de 16 px y textos auxiliares de al menos 14 px, también en móvil. La paleta usa verde profundo, marfil y ámbar; conservar contraste suficiente en etiquetas, tablas, roles y superficies coloreadas.
+- Mantener texto base de 16 px y textos auxiliares de al menos 14 px, también en móvil. La identidad comercial usa violeta, coral y ciruela, con títulos Sora y texto DM Sans. La cabecera y navegación lateral por sesión viven en `widgets/platform/components/platform-header.tsx`; los iconos y selectores de vista genéricos viven en `components/`.
+- Los recursos CDN se declaran en `lib/visual-assets.ts`. Google Fonts se carga con `display=swap` y fuentes de sistema de respaldo; el recurso SVG de jsDelivr usa una versión fija y `components/cdn-symbol.tsx` mantiene un icono SVG local durante la carga y ante fallos. Las funciones del negocio nunca dependen de un CDN.
+- El catálogo conserva el acceso directo a artículos, sin una portada promocional extensa. La categoría se elige en un único selector de la barra de búsqueda, sin un segundo bloque duplicado y la selección cuadrícula/lista pertenece a su hook; no introducir valoraciones, descuentos, ventas o contadores ficticios.
 - `components/feedback.tsx` presenta errores, confirmaciones y progreso con React Hot Toast. El widget entrega los mensajes y los consume una vez mostrados. Mantener errores locales dentro de los diálogos cuando el usuario deba corregir una operación.
 - Las animaciones usan `motion/react` y respetan `prefers-reduced-motion` mediante `MotionConfig` y `useReducedMotion`. No retrasar llamadas ni acciones para mostrar animaciones.
 - `components/skeleton.tsx` ofrece placeholders genéricos con estado accesible y sin cifras ficticias. No mostrar mensajes de lista vacía ni saldos en cero mientras la información sigue cargando.
 - La selección de actas pertenece al hook de actas y los montos rápidos al hook de saldo. Los componentes globales no conocen esos dominios.
+- La selección de la cola de validación, los filtros de publicaciones/auditoría/notificaciones y las pestañas de usuarios pertenecen a hooks de sus respectivos dominios. No inventar contadores ni movimientos. Al refrescar una vista ya cargada, conservar su componente para no perder formularios, selección ni pestañas.
 
 ## Reglas estrictas de dependencias
 

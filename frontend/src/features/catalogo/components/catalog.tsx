@@ -7,6 +7,7 @@ import { gateway } from "../../../lib/config";
 import { money } from "../../../lib/format";
 import { useCatalogDirectory } from "../hooks/use-catalog-directory";
 import type { CatalogProps } from "../types/Catalog";
+import { Icon } from "../../../components/icon";
 
 export default function Catalog(props: CatalogProps) {
   const {
@@ -24,7 +25,7 @@ export default function Catalog(props: CatalogProps) {
     setView,
     loading,
   } = props;
-  const { entries, categories, sort, changeSort, total } =
+  const { entries, categories, sort, changeSort, layout, setLayout } =
     useCatalogDirectory(props);
   const clearFilters = () => {
     setSearch("");
@@ -61,13 +62,13 @@ export default function Catalog(props: CatalogProps) {
           <input
             type="search"
             aria-label="Buscar artículos"
-            placeholder="Buscar en el catálogo de Bid3D"
+            placeholder="¿Qué te gustaría encontrar hoy?"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
         <button type="submit">
-          Buscar <span aria-hidden="true">⌕</span>
+          <Icon name="search" size={20} /> Buscar
         </button>
       </form>
       {profile &&
@@ -79,52 +80,10 @@ export default function Catalog(props: CatalogProps) {
           </p>
         )}
       <div className="market-layout">
-        <aside className="market-sidebar" aria-label="Filtros del catálogo">
-          <h2>Categorías</h2>
-          <div
-            className="market-categories"
-            role="group"
-            aria-label="Filtrar por categoría"
-          >
-            <button
-              type="button"
-              className={!category ? "selected" : ""}
-              aria-pressed={!category}
-              onClick={() => setCategory("")}
-            >
-              Todas las categorías <span>{loading ? "—" : total}</span>
-            </button>
-            {categories.map(({ name, count }) => (
-              <button
-                key={name}
-                type="button"
-                className={category === name ? "selected" : ""}
-                aria-pressed={category === name}
-                onClick={() => setCategory(name)}
-              >
-                {name}
-                <span>{count}</span>
-              </button>
-            ))}
-          </div>
-          {profile && (
-            <div className="market-availability">
-              <h2>Disponibilidad</h2>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={onlyActive}
-                  onChange={(event) => setOnlyActive(event.target.checked)}
-                />
-                Solo subastas activas
-              </label>
-            </div>
-          )}
-        </aside>
         <div className="market-content" id="market-results">
           <div className="market-results-bar">
             <div>
-              <h2>Resultados</h2>
+              <h2>{category || "Artículos para descubrir"}</h2>
               <p role="status">
                 {loading
                   ? "Consultando artículos…"
@@ -137,22 +96,46 @@ export default function Catalog(props: CatalogProps) {
                 )}
               </p>
             </div>
-            <label className="market-sort">
-              Ordenar por
-              <select
-                value={sort}
-                onChange={(event) => changeSort(event.target.value)}
+            <div className="market-display-controls">
+              <div
+                className="market-view-toggle"
+                role="group"
+                aria-label="Vista del catálogo"
               >
-                <option value="original">Orden del catálogo</option>
-                <option value="price-asc">Precio: menor a mayor</option>
-                <option value="price-desc">Precio: mayor a menor</option>
-                <option value="name">Nombre: A a Z</option>
-              </select>
-            </label>
+                <button
+                  type="button"
+                  aria-label="Ver cuadrícula"
+                  aria-pressed={layout === "grid"}
+                  onClick={() => setLayout("grid")}
+                >
+                  <Icon name="grid" size={19} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Ver lista"
+                  aria-pressed={layout === "list"}
+                  onClick={() => setLayout("list")}
+                >
+                  <Icon name="file" size={19} />
+                </button>
+              </div>
+              <label className="market-sort">
+                Ordenar por
+                <select
+                  value={sort}
+                  onChange={(event) => changeSort(event.target.value)}
+                >
+                  <option value="original">Orden del catálogo</option>
+                  <option value="price-asc">Precio: menor a mayor</option>
+                  <option value="price-desc">Precio: mayor a menor</option>
+                  <option value="name">Nombre: A a Z</option>
+                </select>
+              </label>
+            </div>
           </div>
           <div className="market-applied-filters">
             {profile && (
-              <label className="market-mobile-active">
+              <label className="market-active-filter">
                 <input
                   type="checkbox"
                   checked={onlyActive}
@@ -181,7 +164,9 @@ export default function Catalog(props: CatalogProps) {
             <ContentSkeleton variant="cards" />
           ) : (
             <>
-              <div className="market-grid">
+              <div
+                className={`market-grid ${layout === "list" ? "is-list" : ""}`}
+              >
                 {entries.map(({ bien, auction, price }, index) => {
                   const open = () =>
                     auction
@@ -215,10 +200,14 @@ export default function Catalog(props: CatalogProps) {
                           />
                         ) : (
                           <span className="market-no-image">
-                            <span aria-hidden="true">◇</span>Consultar modelo 3D
+                            <Icon name="box" size={70} />
+                            Consultar modelo 3D
                           </span>
                         )}
-                        <span className="market-model-label">Vista 3D</span>
+                        <span className="market-model-label">
+                          <Icon name="box" size={16} />
+                          Vista 3D
+                        </span>
                       </button>
                       <div className="market-product-info">
                         <div className="market-product-meta">
@@ -272,7 +261,7 @@ export default function Catalog(props: CatalogProps) {
                           className="market-product-action"
                           onClick={open}
                         >
-                          {auction ? "Ver subasta" : "Ver artículo"}
+                          {auction ? "Entrar a la subasta" : "Conocer artículo"}
                           <span aria-hidden="true">→</span>
                         </button>
                       </div>
