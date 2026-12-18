@@ -6,6 +6,7 @@ import { Field } from "../../../components/field";
 import { Model } from "../../catalogo";
 import type { RoomProps } from "../types/Room";
 import { useRoomActions } from "../hooks/use-room-actions";
+import { motion } from "motion/react";
 export default function Room(props: RoomProps) {
   const {
     navigate,
@@ -50,14 +51,20 @@ export default function Room(props: RoomProps) {
         </div>
         <div className="section-row">
           <h2>Ofertas en tiempo real</h2>
-          <span className="status green">
+          <span className={`status ${connected ? "green" : ""}`} role="status">
             {connected ? "● Conectado" : "Reconectando…"}
           </span>
         </div>
         <div className="offers">
           {offers.length ? (
             offers.map((o) => (
-              <div className="offer" key={o.id_oferta}>
+              <motion.div
+                className="offer"
+                key={o.id_oferta}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2 }}
+              >
                 <span>
                   {o.id_usuario === profile?.id_usuario
                     ? "Tu oferta"
@@ -70,7 +77,7 @@ export default function Room(props: RoomProps) {
                 </span>
                 <strong>{money(o.monto_ofrecido)}</strong>
                 <span className="status">{o.estado_oferta}</span>
-              </div>
+              </motion.div>
             ))
           ) : (
             <p className="muted">Sé la primera persona en ofertar.</p>

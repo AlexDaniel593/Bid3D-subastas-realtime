@@ -9,4 +9,12 @@ export interface Usuario {
 export interface Rol {
   id_rol: string;
   nombre: string;
+  descripcion: string | null;
+  estado: boolean;
+}
+
+export interface RolInput {
+  nombre: string;
+  descripcion: string;
+  estado: boolean;
 }
