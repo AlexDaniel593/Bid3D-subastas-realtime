@@ -5,6 +5,7 @@ import { Empty } from "../../../components/empty";
 import { AnimatedView } from "../../../components/animated-view";
 import { useCertificates } from "../hooks/use-certificates";
 import type { CertificatesProps } from "../types/Certificates";
+import { Icon } from "../../../components/icon";
 
 export default function Certificates({
   actas,
@@ -57,9 +58,17 @@ export default function Certificates({
         key={selected.id_acta}
         className="panel certificate-preview"
       >
+        <div className="document-toolbar">
+          <span>
+            <Icon name="shield" size={18} /> Registro de adjudicación
+          </span>
+          <span className="count-badge">PDF</span>
+        </div>
         <div className="certificate-document">
           <div className="certificate-masthead">
-            <span className="brand">◇ Bid3D</span>
+            <span className="brand">
+              <Icon name="box" size={24} /> Bid3D
+            </span>
             <span>REGISTRO DE SUBASTA</span>
           </div>
           <span className="eyebrow">DOCUMENTO INFORMATIVO</span>

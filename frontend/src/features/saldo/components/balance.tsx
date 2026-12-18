@@ -3,6 +3,7 @@ import { money } from "../../../lib/format";
 
 import { Field } from "../../../components/field";
 import { Empty } from "../../../components/empty";
+import { Icon } from "../../../components/icon";
 
 import type { BalanceProps } from "../types/Balance";
 import { useBalanceActions } from "../hooks/use-balance-actions";
@@ -18,26 +19,52 @@ export default function Balance(props: BalanceProps) {
     );
   return (
     <>
-      <div className="stats">
-        {[
-          ["Disponible", saldo?.monto_disponible],
-          ["Retenido", saldo?.monto_retenido],
-          [
-            "Total",
-            Number(saldo?.monto_disponible || 0) +
-              Number(saldo?.monto_retenido || 0),
-          ],
-        ].map(([label, value]) => (
-          <div className="panel stat" key={label}>
-            <small>{label}</small>
-            <strong>{money(value)}</strong>
+      <div className="wallet-overview">
+        <section className="wallet-card">
+          <div className="wallet-card-top">
+            <span>
+              <Icon name="wallet" size={20} />
+              MI SALDO
+            </span>
+            <span className="wallet-currency">USD</span>
           </div>
-        ))}
+          <span className="wallet-label">Disponible para ofertar</span>
+          <strong>{money(saldo.monto_disponible)}</strong>
+          <div className="wallet-card-footer">
+            <Icon name="shield" size={17} />
+            Saldo disponible en tu cuenta
+          </div>
+        </section>
+        <div className="wallet-summary">
+          <div>
+            <span className="wallet-summary-icon">
+              <Icon name="clock" />
+            </span>
+            <div>
+              <span>Retenido en ofertas</span>
+              <strong>{money(saldo.monto_retenido)}</strong>
+            </div>
+          </div>
+          <div>
+            <span className="wallet-summary-icon">
+              <Icon name="wallet" />
+            </span>
+            <div>
+              <span>Saldo total</span>
+              <strong>
+                {money(
+                  Number(saldo.monto_disponible) + Number(saldo.monto_retenido),
+                )}
+              </strong>
+            </div>
+          </div>
+          <p>Los importes retenidos respaldan tus ofertas líderes.</p>
+        </div>
       </div>
       <div className="balance-layout">
         <section className="panel recharge-panel">
-          <span className="eyebrow">PREPARA TU PRÓXIMA OFERTA</span>
-          <h2>Recargar saldo</h2>
+          <span className="eyebrow">NO DEJES PASAR TU PRÓXIMO HALLAZGO</span>
+          <h2>Prepara tu próxima puja</h2>
           <p className="muted">
             Recarga simulada. No se realizan pagos bancarios.
           </p>

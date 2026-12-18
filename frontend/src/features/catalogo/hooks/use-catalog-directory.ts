@@ -20,6 +20,7 @@ export function useCatalogDirectory({
   onlyActive,
 }: CatalogProps) {
   const [sort, setSort] = useState<Sort>("original");
+  const [layout, setLayout] = useState<"grid" | "list">("grid");
   const source = useMemo<CatalogEntry[]>(() => {
     if (!profile)
       return bienes.map((bien) => ({
@@ -78,5 +79,13 @@ export function useCatalogDirectory({
     )
       setSort(value);
   };
-  return { entries, categories, sort, changeSort, total: source.length };
+  return {
+    entries,
+    categories,
+    sort,
+    changeSort,
+    total: source.length,
+    layout,
+    setLayout,
+  };
 }
